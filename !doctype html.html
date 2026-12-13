@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101116">
+  <meta name="description" content="Foundation Movie Bank — duka la filamu za kidijitali.">
+  <title>Foundation Movie Bank</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101116;
+      --panel: #191a22;
+      --muted: #a7a8b3;
+      --text: #f7f5f2;
+      --accent: #f5b942;
+      --accent-dark: #db9820;
+      --line: #30313b;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .header { border-bottom: 1px solid var(--line); background: rgba(16, 17, 22, .94); }
+    .nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: flex; gap: 11px; align-items: center; text-decoration: none; font-weight: 800; letter-spacing: -.03em; }
+    .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; color: #141414; background: var(--accent); font-size: 20px; }
+    .brand span:last-child { font-size: 16px; }
+    .nav-links { display: flex; align-items: center; gap: 24px; color: var(--muted); font-size: 14px; }
+    .nav-links a { text-decoration: none; }
+    .nav-links a:hover { color: var(--text); }
+    .cart-button, .button { border: 0; border-radius: 10px; padding: 11px 16px; font-weight: 750; }
+    .cart-button, .button.primary { color: #17140e; background: var(--accent); }
+    .cart-button:hover, .button.primary:hover { background: #ffcc69; }
+    .hero { padding: 76px 0 62px; background: radial-gradient(ellipse at 75% 20%, #482b19 0, transparent 38%), linear-gradient(130deg, #1a1b22, #101116 70%); }
+    .eyebrow { color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { max-width: 720px; margin: 14px 0; font-size: clamp(38px, 7vw, 66px); line-height: 1.03; letter-spacing: -.055em; }
+    .hero p { max-width: 600px; color: var(--muted); line-height: 1.7; }
+    .hero .button { display: inline-block; margin-top: 15px; text-decoration: none; }
+    .section { padding: 48px 0 66px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 23px; }
+    h2 { margin: 0; font-size: 28px; letter-spacing: -.04em; }
+    .section-heading p { margin: 8px 0 0; color: var(--muted); }
+    .search { width: min(270px, 100%); padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; color: var(--text); background: var(--panel); }
+    .movie-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 14px; padding: 20px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel); }
+    .movie-form .wide { grid-column: span 2; }
+    .movie-form .field { margin: 0; }
+    .movie-form .button { min-height: 42px; }
+    .movie-form .button:disabled { cursor: not-allowed; opacity: .55; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .card { overflow: hidden; border: 1px solid var(--line); border-radius: 15px; background: var(--panel); }
+    .poster { min-height: 205px; display: flex; align-items: end; padding: 18px; position: relative; overflow: hidden; background: linear-gradient(145deg, #594018, #20202b 66%); }
+    .poster::before, .poster::after { content: ""; position: absolute; border-radius: 50%; filter: blur(1px); }
+    .poster::before { width: 180px; height: 180px; right: -25px; top: -50px; background: rgba(255, 205, 115, .17); }
+    .poster::after { width: 100px; height: 100px; left: 20px; top: 28px; border: 1px solid rgba(255,255,255,.15); }
+    .poster-2 { background: linear-gradient(145deg, #163d49, #20202b 68%); }
+    .poster-2::before { background: rgba(75, 190, 208, .18); }
+    .poster-3 { background: linear-gradient(145deg, #55282e, #20202b 68%); }
+    .poster-3::before { background: rgba(227, 88, 98, .2); }
+    .poster-4 { background: linear-gradient(145deg, #333e29, #20202b 68%); }
+    .poster-4::before { background: rgba(177, 205, 111, .19); }
+    .poster-5 { background: linear-gradient(145deg, #373054, #20202b 68%); }
+    .poster-5::before { background: rgba(163, 130, 224, .2); }
+    .poster-6 { background: linear-gradient(145deg, #59402c, #20202b 68%); }
+    .poster-6::before { background: rgba(239, 160, 82, .18); }
+    .poster-label { position: relative; z-index: 1; padding: 6px 9px; border: 1px solid rgba(255,255,255,.25); border-radius: 7px; color: #f3e8d1; background: rgba(0,0,0,.25); font-size: 11px; }
+    .card-body { padding: 16px; }
+    .card-title { margin: 0 0 7px; font-size: 18px; }
+    .meta { color: var(--muted); font-size: 13px; }
+    .card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 17px; }
+    .price { color: var(--accent); font-weight: 800; }
+    .button.small { padding: 9px 12px; color: var(--text); border: 1px solid #494a54; background: transparent; }
+    .button.small:hover { border-color: var(--accent); color: var(--accent); }
+    .button.danger { color: #ffb4a9; border-color: #78433d; }
+    .button.danger:hover { color: #fff; border-color: #ff7565; }
+    .poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .poster-label { text-shadow: 0 1px 5px #000; }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .empty { grid-column: 1/-1; padding: 35px; text-align: center; color: var(--muted); }
+    .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 27px; }
+    .step { padding: 20px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel); }
+    .step b { display: block; margin-bottom: 8px; color: var(--accent); }
+    .step p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .notice { margin-top: 30px; padding: 15px 17px; border: 1px solid #514329; border-radius: 10px; color: #d7c9a9; background: #211d15; font-size: 13px; line-height: 1.6; }
+    footer { padding: 25px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+    .overlay { position: fixed; inset: 0; z-index: 5; display: none; place-items: center; padding: 18px; background: rgba(0,0,0,.72); }
+    .overlay.open { display: grid; }
+    .dialog { width: min(520px, 100%); max-height: 90vh; overflow-y: auto; padding: 23px; border: 1px solid var(--line); border-radius: 16px; background: #191a22; box-shadow: 0 20px 70px #0009; }
+    .dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .dialog-head h2 { font-size: 23px; }
+    .close { border: 0; color: var(--muted); background: transparent; font-size: 24px; }
+    .order-list { margin: 17px 0; padding: 0; list-style: none; }
+    .order-list li { display: flex; justify-content: space-between; gap: 15px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .order-total { display: flex; justify-content: space-between; margin: 13px 0 18px; font-weight: 800; }
+    .field { display: block; margin: 13px 0; color: var(--muted); font-size: 13px; }
+    .field input { display: block; width: 100%; margin-top: 7px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 9px; outline: none; color: var(--text); background: #111218; }
+    .field input:focus { border-color: var(--accent); }
+    .field select, .field textarea { display: block; width: 100%; margin-top: 7px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 9px; color: var(--text); background: #111218; }
+    .field textarea { min-height: 100px; resize: vertical; }
+    .video-frame { width: 100%; max-height: 65vh; margin-top: 16px; border-radius: 10px; background: #000; }
+    .video-embed { width: 100%; aspect-ratio: 16 / 9; margin-top: 16px; border: 0; border-radius: 10px; background: #000; }
+    .feedback-options { display: flex; flex-wrap: wrap; gap: 12px; }
+    .feedback-options .button { min-width: 150px; }
+    .payment-box { margin: 16px 0; padding: 15px; border-radius: 10px; color: #e8dfcb; background: #252116; font-size: 14px; line-height: 1.65; }
+    .payment-box strong { color: var(--accent); }
+    .button.full { width: 100%; }
+    .button.whatsapp { display: block; width: 100%; margin-top: 12px; text-align: center; text-decoration: none; color: #092116; background: #4ade80; }
+    .button.whatsapp:hover { background: #86efac; }
+    .fine-print { color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .toast { position: fixed; z-index: 8; right: 20px; bottom: 20px; max-width: calc(100% - 40px); padding: 13px 16px; border: 1px solid var(--line); border-radius: 10px; color: var(--text); background: #22232c; box-shadow: 0 8px 25px #0008; }
+    [hidden] { display: none !important; }
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .movie-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .nav-links { gap: 12px; }
+      .nav-links a { display: none; }
+    }
+    @media (max-width: 520px) {
+      .wrap { width: min(100% - 28px, 1120px); }
+      .hero { padding: 54px 0 44px; }
+      .section { padding: 36px 0 48px; }
+      .section-heading { align-items: stretch; flex-direction: column; }
+      .search { width: 100%; }
+      .grid { grid-template-columns: 1fr; }
+      .movie-form { grid-template-columns: 1fr; padding: 16px; }
+      .movie-form .wide { grid-column: auto; }
+      .poster { min-height: 185px; }
+      .how { grid-template-columns: 1fr; }
+      .brand span:last-child { max-width: 145px; font-size: 14px; }
+      .cart-button { padding: 10px 12px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="wrap nav">
+      <a class="brand" href="#" aria-label="Foundation Movie Bank mwanzo">
+        <span class="brand-mark" aria-hidden="true">F</span>
+        <span>FOUNDATION MOVIE BANK</span>
+      </a>
+      <nav class="nav-links" aria-label="Menyu kuu">
+        <a href="#filamu">Sinema</a>
+        <a href="#ongeza-filamu">Ongeza filamu</a>
+        <a href="#usajili">Usajili</a>
+        <a href="#jinsi">Jinsi ya kununua</a>
+        <button class="cart-button" id="open-cart" type="button">Oda <span id="cart-count">0</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Hadithi nzuri, sehemu moja</div>
+        <h1>Welcome To Foundation Movie Bank.</h1>
+        <p>Chagua filamu unayoipenda, tuma oda yako, kisha lipia kwa simu. Tazama filamu mtandaoni kwa urahisi baada ya kuweka kiungo cha video kinachofanya kazi.</p>
+        <a class="button primary" href="#filamu">Tazama filamu</a>
+      </div>
+    </section>
+
+    <section class="section wrap" id="ongeza-filamu">
+      <div class="section-heading">
+        <div>
+          <h2>Ongeza filamu</h2>
+          <p>Weka bango na kiungo cha MP4/WebM, YouTube au Google Drive.</p>
+        </div>
+        <p class="meta" id="movie-count" aria-live="polite"></p>
+      </div>
+      <form class="movie-form" id="movie-form">
+        <label class="field">Jina la filamu<input name="title" required maxlength="100" placeholder="Mfano: Safari ya Mwezi"></label>
+        <label class="field">Aina au mwaka<input name="genre" required maxlength="60" placeholder="Mfano: Adventure · 2026"></label>
+        <label class="field">Bei (TZS)<input name="price" type="number" min="1" step="1" required placeholder="5000"></label>
+        <label class="field">Kiungo cha picha ya bango<input name="poster" type="url" maxlength="1000" placeholder="https://..."></label>
+        <label class="field wide">Kiungo cha video<input name="video" type="url" maxlength="2000" placeholder="MP4, YouTube au Google Drive"></label>
+        <label class="field wide">Nenosiri la usimamizi<input name="adminPassword" type="password" autocomplete="current-password" maxlength="100" placeholder="Weka baada ya kusanidi seva"></label>
+        <button class="button primary" id="save-movie" type="submit">Hifadhi filamu</button>
+      </form>
+      <p class="fine-print">Bila URL ya Apps Script, filamu mpya huhifadhiwa kwenye kivinjari hiki pekee. Ukiunganisha seva, filamu zitaonekana kwa wageni wote; nenosiri hulinda kuongeza na kufuta. Kwa video iliyo kwenye kompyuta, ipakie kwanza Google Drive, weka ruhusa ya “Anyone with the link”, kisha bandika kiungo hapa.</p>
+      <p><a class="button small" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">Fungua Google Drive kupakia video</a></p>
+    </section>
+
+    <section class="section wrap" id="filamu">
+      <div class="section-heading">
+        <div>
+          <h2>Sinema mtandaoni</h2>
+          <p>Bonyeza “Tazama” ili kucheza sinema; ongeza unayoipenda kwenye oda yako.</p>
+        </div>
+        <input class="search" id="search" type="search" placeholder="Tafuta filamu..." aria-label="Tafuta filamu">
+      </div>
+      <div class="grid" id="movie-grid" aria-live="polite"></div>
+    </section>
+
+    <section class="section wrap" id="usajili">
+      <div class="section-heading">
+        <div>
+          <h2>Jisajili kupata huduma</h2>
+          <p>Tuambie namna ya kukufikia na filamu unazopendelea.</p>
+        </div>
+      </div>
+      <form class="movie-form" id="registration-form">
+        <label class="field">Jina kamili<input name="name" autocomplete="name" required maxlength="100" placeholder="Jina lako"></label>
+        <label class="field">Namba ya simu<input name="phone" type="tel" autocomplete="tel" required maxlength="20" placeholder="Mfano: 07XXXXXXXX"></label>
+        <label class="field">Aina ya filamu unayopenda
+          <select name="favorite" required>
+            <option value="">Chagua aina</option>
+            <option>Action</option><option>Adventure</option><option>Animation</option>
+            <option>Comedy</option><option>Drama</option><option>Horror</option>
+            <option>Romance</option><option>Thriller</option><option>Nyingine</option>
+          </select>
+        </label>
+        <label class="field wide">Unapendelea huduma au kitu gani?
+          <textarea name="preferences" maxlength="1000" placeholder="Kwa mfano: filamu za Kiswahili, bei nafuu, au kupokea taarifa za filamu mpya"></textarea>
+        </label>
+        <button class="button primary" type="submit">Tuma taarifa za usajili</button>
+      </form>
+      <p class="fine-print">Baada ya kuweka URL ya Google Apps Script, taarifa zitatumwa moja kwa moja Gmail. Kabla ya kusanidi URL hiyo, fomu itafungua programu ya barua pepe ikiwa inapatikana.</p>
+    </section>
+
+    <section class="section wrap" id="maoni">
+      <h2>Je, unapenda huduma zetu?</h2>
+      <p class="meta">Chagua jibu, kisha unaweza kutuma maoni yako kwa barua pepe.</p>
+      <form id="feedback-form">
+        <div class="feedback-options">
+          <button class="button primary" type="submit" name="rating" value="Nimeipenda">Nimeipenda</button>
+          <button class="button small" type="submit" name="rating" value="Sijapenda">Sijapenda</button>
+        </div>
+        <label class="field">Maoni yako (si lazima)<textarea name="comment" maxlength="1000" placeholder="Tuambie tunachoweza kuboresha"></textarea></label>
+      </form>
+    </section>
+
+    <section class="section wrap" id="jinsi">
+      <h2>Jinsi ya kununua</h2>
+      <div class="how">
+        <div class="step"><b>1. Chagua filamu</b><p>Ongeza filamu moja au zaidi kwenye oda yako.</p></div>
+        <div class="step"><b>2. Lipa kwa simu</b><p>Tuma jumla ya malipo kwenye namba 0667440355 kupitia huduma yako ya pesa kwa simu.</p></div>
+        <div class="step"><b>3. Tuma uthibitisho</b><p>Wasiliana nasi WhatsApp ukiwa na namba ya oda na kumbukumbu ya muamala. Filamu hutolewa baada ya malipo kukaguliwa.</p></div>
+      </div>
+      <div class="notice">Malipo yanathibitishwa kwa mkono; tovuti hii haikagui miamala moja kwa moja. Hakikisha jina la mpokeaji ni sahihi kwenye huduma yako ya pesa kwa simu kabla ya kutuma fedha. Filamu kwenye ukurasa huu ni mifano ya kuonyesha muundo—weka filamu unazomiliki au ulizoidhinishwa kusambaza.</div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">© <span id="year"></span> Foundation Movie Bank · Mawasiliano: <a href="tel:0667440355">0667440355</a></div>
+  </footer>
+
+  <div class="overlay" id="cart-overlay" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+    <div class="dialog">
+      <div class="dialog-head">
+        <h2 id="dialog-title">Oda yako</h2>
+        <button class="close" id="close-cart" type="button" aria-label="Funga">&times;</button>
+      </div>
+      <div id="checkout-content"></div>
+    </div>
+  </div>
+  <div class="overlay" id="video-overlay" role="dialog" aria-modal="true" aria-labelledby="video-title">
+    <div class="dialog">
+      <div class="dialog-head">
+        <h2 id="video-title">Tazama filamu</h2>
+        <button class="close" id="close-video" type="button" aria-label="Funga">&times;</button>
+      </div>
+      <video class="video-frame" id="movie-player" controls playsinline hidden></video>
+      <iframe class="video-embed" id="video-embed" title="Kicheza sinema" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
+      <p class="fine-print">Tumia viungo vya video unavyomiliki au ulivyoidhinishwa kusambaza.</p>
+    </div>
+  </div>
+  <iframe id="email-result-frame" name="email-result-frame" title="Majibu ya kutuma email" hidden></iframe>
+  <form id="email-submit-form" method="post" target="email-result-frame" hidden>
+    <input name="action">
+    <input name="kind">
+    <input name="body">
+    <input name="requestId">
+    <input name="website" tabindex="-1" autocomplete="off">
+    <input name="title">
+    <input name="genre">
+    <input name="price">
+    <input name="poster">
+    <input name="video">
+    <input name="movieId">
+    <input name="adminPassword">
+  </form>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script>
+    const MAX_MOVIES = 100;
+    const MOVIES_STORAGE_KEY = "foundationMovieBankMovies";
+    const DELETED_MOVIES_STORAGE_KEY = "foundationMovieBankDeletedMovies";
+    const OWNER_EMAIL = "isayaurassa40@gmail.com";
+    // Paste the deployed Google Apps Script web app URL here to enable direct email.
+    const EMAIL_WEB_APP_URL = "";
+    const defaultMovies = [
+      { id: "minions", title: "Minions 2", genre: "Animation · 2026", price: 5000, style: "" },
+      { id: "wish", title: "wish", genre: "Adventure · 2026", price: 6000, style: "poster-2" },
+      { id: "man", title: "Man on Fire", genre: "Action · 2025", price: 5000, style: "poster-3" },
+      { id: "spy", title: "Spy", genre: "Thriller · 2026", price: 7000, style: "poster-4" },
+      { id: "love", title: "Love again", genre: "Romance · 2025", price: 4500, style: "poster-5" },
+      { id: "jorney", title: "Jorney To The Moon", genre: "Action · 2026", price: 6500, style: "poster-6" }
+    ];
+    const addedMovies = loadAddedMovies();
+    const deletedMovieIds = loadDeletedMovieIds();
+    const movies = [...defaultMovies.filter(movie => !deletedMovieIds.includes(movie.id)), ...addedMovies];
+    const cart = new Map();
+    const grid = document.getElementById("movie-grid");
+    const overlay = document.getElementById("cart-overlay");
+    const checkoutContent = document.getElementById("checkout-content");
+    const formatter = new Intl.NumberFormat("sw-TZ");
+
+    function money(value) {
+      return "TZS " + formatter.format(value);
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[character]);
+    }
+
+    function loadAddedMovies() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(MOVIES_STORAGE_KEY) || "[]");
+        if (!Array.isArray(saved)) throw new Error("Hifadhi ya filamu si sahihi.");
+        const availableSlots = Math.max(0, MAX_MOVIES - defaultMovies.length);
+        const valid = saved.filter(movie =>
+          movie &&
+          typeof movie.id === "string" &&
+          typeof movie.title === "string" && movie.title.trim() &&
+          typeof movie.genre === "string" && movie.genre.trim() &&
+          Number.isSafeInteger(movie.price) && movie.price > 0 &&
+          (movie.poster == null || movie.poster === "" || isSafeMediaUrl(movie.poster)) &&
+          (movie.video == null || movie.video === "" || isSafeMediaUrl(movie.video))
+        ).slice(0, availableSlots).map(movie => ({ ...movie, style: "" }));
+        if (valid.length !== saved.length) {
+          showToast("Baadhi ya filamu zilizohifadhiwa hazikuwa sahihi au zilipita kikomo cha 100.");
+        }
+        return valid;
+      } catch (error) {
+        console.error("Imeshindwa kusoma filamu zilizohifadhiwa.", error);
+        showToast("Filamu mpya hazikuweza kusomwa kwenye kivinjari hiki.");
+        return [];
+      }
+    }
+
+    function loadDeletedMovieIds() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(DELETED_MOVIES_STORAGE_KEY) || "[]");
+        if (!Array.isArray(saved) || saved.some(id => typeof id !== "string")) {
+          throw new Error("Orodha ya filamu zilizofutwa si sahihi.");
+        }
+        return saved;
+      } catch (error) {
+        console.error("Imeshindwa kusoma orodha ya filamu zilizofutwa.", error);
+        showToast("Hali ya baadhi ya filamu zilizofutwa haikuweza kusomwa.");
+        return [];
+      }
+    }
+
+    function isSafeMediaUrl(value) {
+      try {
+        const url = new URL(value);
+        return url.protocol === "https:" || url.protocol === "http:";
+      } catch {
+        return false;
+      }
+    }
+
+    function updateMovieCount() {
+      document.getElementById("movie-count").textContent = `${movies.length} / ${MAX_MOVIES} filamu`;
+      document.getElementById("save-movie").disabled = movies.length >= MAX_MOVIES;
+    }
+
+    function addMovie(event) {
+      event.preventDefault();
+      if (movies.length >= MAX_MOVIES) {
+        showToast("Orodha imefika kikomo cha filamu 100.");
+        return;
+      }
+
+      const movieForm = event.currentTarget;
+      const form = new FormData(movieForm);
+      const title = String(form.get("title")).trim();
+      const genre = String(form.get("genre")).trim();
+      const price = Number(form.get("price"));
+      const poster = String(form.get("poster")).trim();
+      const video = String(form.get("video")).trim();
+      const adminPassword = String(form.get("adminPassword")).trim();
+      if (!title || !genre || !Number.isSafeInteger(price) || price <= 0 ||
+          (poster && !isSafeMediaUrl(poster)) || (video && !isSafeMediaUrl(video))) {
+        showToast("Weka jina, aina, bei sahihi, na viungo vya picha/video vya HTTP au HTTPS.");
+        return;
+      }
+
+      if (EMAIL_WEB_APP_URL) {
+        postBackend("addMovie", { title, genre, price, poster, video, adminPassword }, result => {
+          if (!result.ok || !result.movie) {
+            showToast(result.message || "Imeshindwa kuhifadhi filamu. Kagua nenosiri la usimamizi.");
+            return;
+          }
+          movies.push(result.movie);
+          movieForm.reset();
+          renderMovies();
+          updateMovieCount();
+          showToast("Filamu imehifadhiwa na sasa inaonekana kwenye tovuti.");
+        });
+        return;
+      }
+
+      const movie = {
+        id: "added-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+        title,
+        genre,
+        price,
+        poster,
+        video,
+        style: ""
+      };
+      const nextAddedMovies = [...addedMovies, movie];
+      try {
+        localStorage.setItem(MOVIES_STORAGE_KEY, JSON.stringify(nextAddedMovies));
+      } catch (error) {
+        console.error("Imeshindwa kuhifadhi filamu mpya.", error);
+        showToast("Filamu haikuhifadhiwa. Kagua nafasi ya hifadhi ya kivinjari hiki.");
+        return;
+      }
+
+      addedMovies.push(movie);
+      movies.push(movie);
+      movieForm.reset();
+      document.getElementById("search").value = "";
+      renderMovies();
+      updateMovieCount();
+      showToast("Filamu imehifadhiwa na kuongezwa kwenye orodha.");
+    }
+
+    function renderMovies(query = "") {
+      const filtered = movies.filter(movie => movie.title.toLowerCase().includes(query.trim().toLowerCase()));
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="empty">Hakuna filamu iliyopatikana kwa utafutaji huo.</div>';
+        return;
+      }
+      
+      grid.innerHTML = filtered.map(movie => `
+        <article class="card">
+          <div class="poster ${movie.style}">${movie.poster ? `<img src="${escapeHTML(movie.poster)}" alt="Bango la ${escapeHTML(movie.title)}" loading="lazy">` : ""}<span class="poster-label">FOUNDATION · MOVIE BANK</span></div>
+          <div class="card-body">
+            <h3 class="card-title">${escapeHTML(movie.title)}</h3>
+            <div class="meta">${escapeHTML(movie.genre)}</div>
+            <div class="card-bottom">
+              <span class="price">${money(movie.price)}</span>
+              <div class="card-actions">
+                ${movie.video ? `<button class="button small" type="button" data-play="${escapeHTML(movie.id)}">Tazama</button>` : ""}
+                <button class="button small" type="button" data-add="${escapeHTML(movie.id)}">Oda</button>
+                <button class="button small danger" type="button" data-delete="${escapeHTML(movie.id)}">Futa</button>
+              </div>
+            </div>
+          </div>
+        </article>`).join("");
+    }
+
+    function deleteMovie(id) {
+      const index = movies.findIndex(movie => movie.id === id);
+      if (index < 0) return;
+      const movie = movies[index];
+      if (!window.confirm(`Una uhakika unataka kufuta "${movie.title}"?`)) return;
+
+      if (EMAIL_WEB_APP_URL) {
+        const adminPassword = document.querySelector('#movie-form [name="adminPassword"]').value.trim();
+        postBackend("deleteMovie", { movieId: id, adminPassword }, result => {
+          if (!result.ok) {
+            showToast(result.message || "Imeshindwa kufuta filamu. Kagua nenosiri la usimamizi.");
+            return;
+          }
+          removeMovieFromCatalog(id);
+        });
+        return;
+      }
+
+      removeMovieFromCatalog(id);
+    }
+
+    function removeMovieFromCatalog(id) {
+      const index = movies.findIndex(movie => movie.id === id);
+      if (index < 0) return;
+      const nextAddedMovies = addedMovies.filter(item => item.id !== id);
+      const nextDeletedIds = defaultMovies.some(item => item.id === id)
+        ? [...new Set([...deletedMovieIds, id])]
+        : deletedMovieIds;
+      if (!EMAIL_WEB_APP_URL) {
+        try {
+          localStorage.setItem(MOVIES_STORAGE_KEY, JSON.stringify(nextAddedMovies));
+          localStorage.setItem(DELETED_MOVIES_STORAGE_KEY, JSON.stringify(nextDeletedIds));
+        } catch (error) {
+          console.error("Imeshindwa kuhifadhi mabadiliko ya filamu.", error);
+          showToast("Filamu haikufutwa. Hifadhi ya kivinjari imejaa au haipatikani.");
+          return;
+        }
+      }
+
+      addedMovies.splice(0, addedMovies.length, ...nextAddedMovies);
+      deletedMovieIds.splice(0, deletedMovieIds.length, ...nextDeletedIds);
+      movies.splice(index, 1);
+      cart.delete(id);
+      updateCount();
+      renderMovies(document.getElementById("search").value);
+      updateMovieCount();
+      showToast("Filamu imefutwa.");
+    }
+
+    function playMovie(id) {
+      const movie = movies.find(item => item.id === id);
+      if (!movie || !isSafeMediaUrl(movie.video)) {
+        showToast("Kiungo cha video hakipatikani au si sahihi.");
+        return;
+      }
+      document.getElementById("video-title").textContent = movie.title;
+      const player = document.getElementById("movie-player");
+      const embedUrl = getEmbedUrl(movie.video);
+      const embed = document.getElementById("video-embed");
+      if (embedUrl) {
+        player.pause();
+        player.removeAttribute("src");
+        player.load();
+        player.hidden = true;
+        embed.src = embedUrl;
+        embed.hidden = false;
+      } else {
+        embed.removeAttribute("src");
+        embed.hidden = true;
+        player.src = movie.video;
+        player.hidden = false;
+        player.load();
+      }
+      document.getElementById("video-overlay").classList.add("open");
+    }
+
+    function getEmbedUrl(value) {
+      const url = new URL(value);
+      const host = url.hostname.toLowerCase();
+      if (host === "youtu.be" || host.endsWith(".youtube.com") || host === "youtube.com") {
+        const segments = url.pathname.split("/").filter(Boolean);
+        const videoId = host === "youtu.be" ? segments[0] :
+          url.searchParams.get("v") || (["embed", "shorts"].includes(segments[0]) ? segments[1] : "");
+        return /^[A-Za-z0-9_-]{11}$/.test(videoId || "")
+          ? `https://www.youtube-nocookie.com/embed/${videoId}?rel=0`
+          : "";
+      }
+      if (host === "drive.google.com") {
+        const pathMatch = url.pathname.match(/\/file\/d\/([A-Za-z0-9_-]+)/);
+        const fileId = pathMatch ? pathMatch[1] : url.searchParams.get("id");
+        return fileId && /^[A-Za-z0-9_-]+$/.test(fileId)
+          ? `https://drive.google.com/file/d/${fileId}/preview`
+          : "";
+      }
+      return "";
+    }
+
+    function updateCount() {
+      const count = [...cart.values()].reduce((sum, quantity) => sum + quantity, 0);
+      document.getElementById("cart-count").textContent = count;
+    }
+
+    function totalPrice() {
+      return movies.reduce((sum, movie) => sum + movie.price * (cart.get(movie.id) || 0), 0);
+    }
+
+    function renderCart() {
+      const items = movies.filter(movie => cart.has(movie.id));
+      if (!items.length) {
+        checkoutContent.innerHTML = '<p class="fine-print">Oda yako bado haina filamu. Rudi kwenye orodha uchague filamu unazotaka.</p>';
+        return;
+      }
+      const rows = items.map(movie => `
+        <li><span>${escapeHTML(movie.title)} × ${cart.get(movie.id)}</span><strong>${money(movie.price * cart.get(movie.id))}</strong></li>`).join("");
+      checkoutContent.innerHTML = `
+        <ul class="order-list">${rows}</ul>
+        <div class="order-total"><span>Jumla</span><span>${money(totalPrice())}</span></div>
+        <form id="order-form">
+          <label class="field">Jina lako<input name="name" autocomplete="name" required maxlength="80" placeholder="Jina kamili"></label>
+          <label class="field">Namba yako ya simu<input name="phone" type="tel" autocomplete="tel" required maxlength="20" placeholder="Mfano: 07XXXXXXXX"></label>
+          <div class="payment-box">Tuma <strong>${money(totalPrice())}</strong> kwa namba <strong>0667440355</strong> kupitia huduma yako ya pesa kwa simu. Hakikisha jina la mpokeaji ni sahihi kabla ya kuthibitisha malipo.</div>
+          <button class="button primary full" type="submit">Tengeneza oda ya malipo</button>
+        </form>
+        <p class="fine-print">Oda itasubiri uthibitisho wa malipo. Utaombwa kutuma kumbukumbu ya muamala kupitia WhatsApp.</p>`;
+      document.getElementById("order-form").addEventListener("submit", createOrder);
+    }
+
+    function createOrder(event) {
+      event.preventDefault();
+      const form = new FormData(event.currentTarget);
+      const name = String(form.get("name")).trim();
+      const phone = String(form.get("phone")).trim();
+      const orderId = "FMB-" + Date.now().toString(36).toUpperCase();
+      const order = {
+        id: orderId,
+        name,
+        phone,
+        items: movies.filter(movie => cart.has(movie.id)).map(movie => ({
+          title: movie.title,
+          quantity: cart.get(movie.id),
+          price: movie.price
+        })),
+        total: totalPrice(),
+        status: "Inasubiri uthibitisho wa malipo",
+        createdAt: new Date().toISOString()
+      };
+      try {
+        const savedOrders = JSON.parse(localStorage.getItem("foundationMovieBankOrders") || "[]");
+        if (!Array.isArray(savedOrders)) throw new Error("Hifadhi ya oda si sahihi.");
+        savedOrders.push(order);
+        localStorage.setItem("foundationMovieBankOrders", JSON.stringify(savedOrders));
+      } catch (error) {
+        showToast("Oda haikuhifadhiwa kwenye kifaa hiki. Tafadhali wasiliana nasi WhatsApp.");
+        return;
+      }
+      const details = order.items.map(item => `${item.title} x${item.quantity}`).join(", ");
+      const message = `Habari, nimelipia oda ${orderId} ya Foundation Movie Bank. Jina: ${name}. Simu: ${phone}. Filamu: ${details}. Jumla: ${money(order.total)}. Kumbukumbu ya muamala: `;
+      const whatsappUrl = "https://wa.me/255667440355?text=" + encodeURIComponent(message);
+      if (EMAIL_WEB_APP_URL) {
+        openEmail("order", "Oda mpya - Foundation Movie Bank",
+          `Oda: ${orderId}\nJina: ${name}\nSimu: ${phone}\nFilamu: ${details}\nJumla: ${money(order.total)}\nHali: ${order.status}`);
+      }
+      checkoutContent.innerHTML = `
+        <div class="payment-box"><strong>Oda ${orderId} imetengenezwa.</strong><br>Hali: ${order.status}. Tuma malipo ya ${money(order.total)} kwa 0667440355, kisha tuma kumbukumbu ya muamala kwa WhatsApp.</div>
+        <a class="button whatsapp" href="${whatsappUrl}" target="_blank" rel="noopener noreferrer">Tuma uthibitisho WhatsApp</a>
+        <p class="fine-print">Oda hii imehifadhiwa kwenye kivinjari hiki pekee. Malipo hayajathibitishwa na filamu haitatolewa hadi muamala ukaguliwe.</p>`;
+      cart.clear();
+      updateCount();
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.hidden = false;
+      window.setTimeout(() => { toast.hidden = true; }, 4000);
+    }
+
+    const pendingBackendRequests = new Map();
+    function isAppsScriptEndpoint() {
+      try {
+        const url = new URL(EMAIL_WEB_APP_URL);
+        return url.protocol === "https:" && url.hostname === "script.google.com";
+      } catch {
+        return false;
+      }
+    }
+
+    function postBackend(action, fields, onResult) {
+      if (!isAppsScriptEndpoint()) {
+        showToast("Weka URL halali ya Google Apps Script kwenye EMAIL_WEB_APP_URL.");
+        return;
+      }
+      const requestId = Date.now().toString(36) + Math.random().toString(36).slice(2);
+      const submitForm = document.getElementById("email-submit-form");
+      submitForm.action = EMAIL_WEB_APP_URL;
+      submitForm.elements.action.value = action;
+      submitForm.elements.requestId.value = requestId;
+      submitForm.elements.website.value = "";
+      ["kind", "body", "title", "genre", "price", "poster", "video", "movieId", "adminPassword"].forEach(name => {
+        submitForm.elements[name].value = fields[name] == null ? "" : String(fields[name]);
+      });
+      const timeout = window.setTimeout(() => {
+        pendingBackendRequests.delete(requestId);
+        showToast("Seva haikujibu kwa wakati. Kagua URL ya Apps Script na ujaribu tena.");
+      }, 20000);
+      pendingBackendRequests.set(requestId, { timeout, onResult });
+      submitForm.submit();
+    }
+
+    function openEmail(kind, subject, body) {
+      if (!EMAIL_WEB_APP_URL) {
+        window.location.href = `mailto:${OWNER_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        showToast("Ujumbe umeandaliwa kwenye programu ya barua pepe. Tuma ujumbe ili kuukamilishe.");
+        return;
+      }
+      postBackend("email", { kind, body }, result => {
+        showToast(result.ok ? "Taarifa zimetumwa kwenye Gmail." : result.message || "Imeshindwa kutuma email. Tafadhali jaribu tena.");
+      });
+    }
+
+    window.addEventListener("message", event => {
+      if (event.source !== document.getElementById("email-result-frame").contentWindow) return;
+      const result = event.data;
+      if (!result || result.type !== "foundation-backend-result" || !pendingBackendRequests.has(result.requestId)) return;
+      const pending = pendingBackendRequests.get(result.requestId);
+      window.clearTimeout(pending.timeout);
+      pendingBackendRequests.delete(result.requestId);
+      pending.onResult(result);
+    });
+
+    function loadSharedMovies() {
+      if (!EMAIL_WEB_APP_URL) return;
+      if (!isAppsScriptEndpoint()) {
+        showToast("URL ya Apps Script haijawekwa kwa usahihi; sinema za pamoja hazikupakiwa.");
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = `${EMAIL_WEB_APP_URL}?callback=foundationMovieBankMoviesCallback`;
+      script.onerror = () => showToast("Orodha ya sinema za pamoja haikuweza kupakiwa.");
+      window.foundationMovieBankMoviesCallback = sharedMovies => {
+        if (!Array.isArray(sharedMovies) || sharedMovies.some(movie =>
+          !movie || typeof movie.id !== "string" || typeof movie.title !== "string" ||
+          typeof movie.genre !== "string" || !Number.isSafeInteger(Number(movie.price)) ||
+          (movie.poster && !isSafeMediaUrl(movie.poster)) || (movie.video && !isSafeMediaUrl(movie.video))
+        )) {
+          showToast("Orodha ya sinema iliyopokelewa si sahihi.");
+          return;
+        }
+        movies.splice(0, movies.length, ...sharedMovies.map(movie => ({ ...movie, price: Number(movie.price), style: movie.style || "" })));
+        addedMovies.splice(0, addedMovies.length, ...sharedMovies.filter(movie => !defaultMovies.some(item => item.id === movie.id)));
+        renderMovies(document.getElementById("search").value);
+        updateMovieCount();
+      };
+      document.body.appendChild(script);
+    }
+
+    document.addEventListener("click", event => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+      const deleteButton = target.closest("[data-delete]");
+      if (deleteButton) {
+        deleteMovie(deleteButton.dataset.delete);
+        return;
+      }
+      const playButton = target.closest("[data-play]");
+      if (playButton) {
+        playMovie(playButton.dataset.play);
+        return;
+      }
+      const addButton = target.closest("[data-add]");
+      if (addButton) {
+        const id = addButton.dataset.add;
+        cart.set(id, (cart.get(id) || 0) + 1);
+        updateCount();
+        showToast("Filamu imeongezwa kwenye oda.");
+      }
+    });
+    document.getElementById("search").addEventListener("input", event => renderMovies(event.target.value));
+    document.getElementById("movie-form").addEventListener("submit", addMovie);
+    document.getElementById("registration-form").addEventListener("submit", event => {
+      event.preventDefault();
+      const form = new FormData(event.currentTarget);
+      const name = String(form.get("name")).trim();
+      const phone = String(form.get("phone")).trim();
+      const favorite = String(form.get("favorite")).trim();
+      const preferences = String(form.get("preferences")).trim() || "Hakuna maelezo ya ziada.";
+      openEmail("registration", "Usajili wa mteja - Foundation Movie Bank",
+        `Usajili mpya wa mteja\nJina: ${name}\nSimu: ${phone}\nAina ya filamu anayopenda: ${favorite}\nAnachopendelea: ${preferences}`);
+    });
+    document.getElementById("feedback-form").addEventListener("submit", event => {
+      event.preventDefault();
+      const form = new FormData(event.currentTarget);
+      const rating = event.submitter ? event.submitter.value : "Maoni";
+      const comment = String(form.get("comment")).trim() || "Hakuna maoni ya ziada.";
+      openEmail("feedback", "Maoni kuhusu huduma - Foundation Movie Bank", `Tathmini ya mteja: ${rating}\nMaoni: ${comment}`);
+    });
+    document.getElementById("open-cart").addEventListener("click", () => {
+      renderCart();
+      overlay.classList.add("open");
+    });
+    document.getElementById("close-cart").addEventListener("click", () => overlay.classList.remove("open"));
+    overlay.addEventListener("click", event => {
+      if (event.target === overlay) overlay.classList.remove("open");
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        overlay.classList.remove("open");
+        closeVideo();
+      }
+    });
+    function closeVideo() {
+      const player = document.getElementById("movie-player");
+      player.pause();
+      player.removeAttribute("src");
+      player.load();
+      document.getElementById("video-overlay").classList.remove("open");
+    }
+    document.getElementById("close-video").addEventListener("click", closeVideo);
+    document.getElementById("video-overlay").addEventListener("click", event => {
+      if (event.target === event.currentTarget) closeVideo();
+    });
+    grid.addEventListener("error", event => {
+      if (event.target instanceof HTMLImageElement) event.target.remove();
+    }, true);
+    document.getElementById("year").textContent = new Date().getFullYear();
+    updateMovieCount();
+    renderMovies();
+    loadSharedMovies();
+  </script>
+</body>
+</html>
