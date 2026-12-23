@@ -455,7 +455,7 @@
             <div class="card-bottom">
               <span class="price">${money(movie.price)}</span>
               <div class="card-actions">
-                ${movie.video ? `<button class="button small" type="button" data-play="${escapeHTML(movie.id)}">Tazama</button>` : ""}
+                <button class="button small" type="button" data-play="${escapeHTML(movie.id)}">Tazama</button>
                 <button class="button small" type="button" data-add="${escapeHTML(movie.id)}">Oda</button>
                 <button class="button small danger" type="button" data-delete="${escapeHTML(movie.id)}">Futa</button>
               </div>
@@ -515,8 +515,9 @@
 
     function playMovie(id) {
       const movie = movies.find(item => item.id === id);
-      if (!movie || !isSafeMediaUrl(movie.video)) {
-        showToast("Kiungo cha video hakipatikani au si sahihi.");
+      if (!movie) return;
+      if (!isSafeMediaUrl(movie.video)) {
+        showToast("Kiungo cha video cha filamu hii bado hakijawekwa.");
         return;
       }
       document.getElementById("video-title").textContent = movie.title;
