@@ -304,7 +304,8 @@
       { id: "man", title: "Man on Fire", genre: "Action · 2025", price: 5000, poster: "man on fire.jpg", style: "poster-3" },
       { id: "spy", title: "Spy", genre: "Thriller · 2026", price: 7000, poster: "spy.jpg", style: "poster-4" },
       { id: "love", title: "Love again", genre: "Romance · 2025", price: 4500, poster: "love again.jpg", style: "poster-5" },
-      { id: "jorney", title: "Journey To The Moon", genre: "Action · 2026", price: 6500, poster: "journey to the moon.jpg", style: "poster-6" }
+      { id: "jorney", title: "Journey To The Moon", genre: "Action · 2026", price: 6500, poster: "journey to the moon.jpg", style: "poster-6" },
+      { id: "love-dont-cost-a-thing", title: "Love Don't Cost a Thing", genre: "Romance · 2003", price: 4500, poster: "", video: "https://www.youtube.com/watch?v=pYh6aNsS0fE", style: "poster-6" }
     ];
     const addedMovies = loadAddedMovies();
     const deletedMovieIds = loadDeletedMovieIds();
@@ -617,18 +618,19 @@
         status: "Inasubiri uthibitisho wa malipo",
         createdAt: new Date().toISOString()
       };
+      const details = order.items.map(item => `${item.title} x${item.quantity}`).join(", ");
+      const message = `Habari, nimelipia oda ${orderId} ya Foundation Movie Bank. Jina: ${name}. Simu: ${phone}. Filamu: ${details}. Jumla: ${money(order.total)}. Kumbukumbu ya muamala: `;
+      const whatsappUrl = "https://wa.me/255667440355?text=" + encodeURIComponent(message);
       try {
         const savedOrders = JSON.parse(localStorage.getItem("foundationMovieBankOrders") || "[]");
         if (!Array.isArray(savedOrders)) throw new Error("Hifadhi ya oda si sahihi.");
         savedOrders.push(order);
         localStorage.setItem("foundationMovieBankOrders", JSON.stringify(savedOrders));
       } catch (error) {
+        console.error("Imeshindwa kuhifadhi oda.", error);
         showToast("Oda haikuhifadhiwa kwenye kifaa hiki. Tafadhali wasiliana nasi WhatsApp.");
         return;
       }
-      const details = order.items.map(item => `${item.title} x${item.quantity}`).join(", ");
-      const message = `Habari, nimelipia oda ${orderId} ya Foundation Movie Bank. Jina: ${name}. Simu: ${phone}. Filamu: ${details}. Jumla: ${money(order.total)}. Kumbukumbu ya muamala: `;
-      const whatsappUrl = "https://wa.me/255667440355?text=" + encodeURIComponent(message);
       if (EMAIL_WEB_APP_URL) {
         openEmail("order", "Oda mpya - Foundation Movie Bank",
           `Oda: ${orderId}\nJina: ${name}\nSimu: ${phone}\nFilamu: ${details}\nJumla: ${money(order.total)}\nHali: ${order.status}`);
